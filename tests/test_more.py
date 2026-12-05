@@ -4269,6 +4269,21 @@ class ReplaceTests(TestCase):
         expected = [1, 3, 5, 7, 9]
         self.assertEqual(actual, expected)
 
+    def test_empty_window_size(self):
+        for window_size in (1, 2, 3):
+            with self.subTest(window_size=window_size):
+                calls = []
+
+                def pred(*args):
+                    calls.append(args)
+                    return True
+
+                actual = list(
+                    mi.replace([], pred, [9], window_size=window_size)
+                )
+                self.assertEqual(actual, [])
+                self.assertEqual(calls, [])
+
     def test_count(self):
         iterable = range(10)
         pred = lambda x: x % 2 == 0
