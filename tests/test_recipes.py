@@ -1037,6 +1037,25 @@ class IterIndexTests(TestCase):
         self.assertEqual(actual, expected)
 
 
+class PrimesTests(TestCase):
+    def test_basic(self):
+        from itertools import islice
+
+        self.assertEqual(
+            list(islice(mi.primes(), 10)),
+            [2, 3, 5, 7, 11, 13, 17, 19, 23, 29],
+        )
+
+    def test_matches_sieve(self):
+        from itertools import takewhile
+
+        for limit in (10, 100, 1000, 20000):
+            self.assertEqual(
+                list(takewhile(lambda p: p < limit, mi.primes())),
+                list(mi.sieve(limit)),
+            )
+
+
 class SieveTests(TestCase):
     def test_basic(self):
         self.assertEqual(

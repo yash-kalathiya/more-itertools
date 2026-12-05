@@ -69,6 +69,7 @@ __all__ = [
     'polynomial_from_roots',
     'powerset',
     'prepend',
+    'primes',
     'quantify',
     'random_combination',
     'random_combination_with_replacement',
@@ -908,6 +909,40 @@ def iter_index(iterable, value, start=0, stop=None):
         with suppress(ValueError):
             while True:
                 yield (i := seq_index(value, i + 1, stop))
+
+
+def primes():
+    """Yield the prime numbers in ascending order.
+
+    >>> from itertools import islice
+    >>> list(islice(primes(), 10))
+    [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+
+    """
+    yield from (2, 3, 5, 7)
+    base_iter = primes()
+    next(base_iter)  # skip 2
+    next_base = next(base_iter)
+    base_primes = []
+    low = 11
+    while True:
+        seg_len = max(16, isqrt(low))
+        high = low + 2 * seg_len
+        while next_base * next_base < high:
+            base_primes.append(next_base)
+            next_base = next(base_iter)
+        data = bytearray([1]) * seg_len
+        for p in base_primes:
+            start = ((low + p - 1) // p) * p
+            if start < p * p:
+                start = p * p
+            elif start % 2 == 0:
+                start += p
+            idx = (start - low) // 2
+            data[idx::p] = bytes(len(range(idx, seg_len, p)))
+        for i in iter_index(data, 1):
+            yield low + 2 * i
+        low = high
 
 
 def sieve(n):
